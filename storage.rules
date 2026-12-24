@@ -1,0 +1,109 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Mirrors firestore.rules isAdmin() using Storage Rules v2 cross-service Firestore checks
+    // so Store Owner, /admins/{uid}, /adminUsers/{uid}, custom claim admins, and /adminInvites/{email}
+    // team admins can all upload and manage catalog media.
+    function isAdmin() {
+      return signedIn() && (
+        ('admin' in request.auth.token && request.auth.token.admin == true) ||
+        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) ||
+        firestore.exists(/databases/(default)/documents/adminUsers/$(request.auth.uid)) ||
+        ('email' in request.auth.token &&
+         'email_verified' in request.auth.token &&
+         request.auth.token.email_verified == true && (
+           request.auth.token.email.lower() == 'bajaokirtan@gmail.com' ||
+           firestore.exists(/databases/(default)/documents/adminInvites/$(request.auth.token.email.lower()))
+         ))
+      );
+    }
+
+    function isValidCatalogImage() {
+      return request.resource != null &&
+             request.resource.size < 10 * 1024 * 1024 &&
+             request.resource.contentType is string &&
+             request.resource.contentType.matches('^image/(jpeg|jpg|png|webp)$');
+    }
+
+    function isValidMantraAudio() {
+      return request.resource != null &&
+             request.resource.size < 25 * 1024 * 1024 &&
+             request.resource.contentType is string &&
+             request.resource.contentType.matches('^(audio/(mpeg|mp3|mp4|x-m4a|m4a|wav|x-wav|ogg|aac|webm)|video/(mpeg|mpg))$');
+    }
+
+    function isValidUserAvatar() {
+      return request.resource != null &&
+             request.resource.size < 5 * 1024 * 1024 &&
+             request.resource.contentType is string &&
+             request.resource.contentType.matches('^image/(jpeg|jpg|png|webp)$');
+    }
+
+    // Storefront Public Media (Read public; Write/Delete strictly verified Admin)
+    // Covers every upload folder used by the HTML Admin Panel:
+    // products, banners, categories, pandits, pujaServices, consultancyServices, mantras, services, catalog
+    match /{folder}/{allPaths=**} {
+      allow read: if folder in [
+        'products',
+        'banners',
+        'categories',
+        'pandits',
+        'pujaServices',
+        'consultancyServices',
+        'mantras',
+        'services',
+        'catalog'
+      ];
+      allow create, update: if isAdmin() && (
+        (folder in [
+          'products',
+          'banners',
+          'categories',
+          'pandits',
+          'pujaServices',
+          'consultancyServices',
+          'mantras',
+          'services',
+          'catalog'
+        ] && isValidCatalogImage()) ||
+        (folder == 'mantras' && isValidMantraAudio())
+      );
+      allow delete: if folder in [
+        'products',
+        'banners',
+        'categories',
+        'pandits',
+        'pujaServices',
+        'consultancyServices',
+        'mantras',
+        'services',
+        'catalog'
+      ] && isAdmin();
+    }
+
+    // Customer Private Storage (Strictly owner-isolated; Admin may read/moderate)
+    match /users/{uid}/{allPaths=**} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid && isValidUserAvatar();
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Pandit Ji Profile Photos uploaded during registration (Owner uploads image; Admin moderates; Public reads approved profile photos)
+    match /panditApplications/{uid}/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if signedIn() && (request.auth.uid == uid || isAdmin()) && isValidUserAvatar();
+      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Default Deny Everything Else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

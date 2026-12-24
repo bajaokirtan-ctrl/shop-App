@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">The Spiritual Shop</string>
+    <string name="pandit_app_name">The Spiritual Shop, Pandit Ji</string>
+    <string name="app_tagline">पूजन सामग्री, Spiritual Gifts &amp; Expert Consultancy</string>
+    <string name="search_placeholder">Search Puja Products, Pandit Ji, Services…</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_categories">Categories</string>
+    <string name="nav_pandit">Pandit Ji</string>
+    <string name="nav_wishlist">Wishlist</string>
+    <string name="nav_account">My Account</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get Started</string>
+    <string name="cod_title">Cash on Delivery (COD)</string>
+    <string name="cod_description">Pay securely in cash when your order is delivered.</string>
+    <string name="order_placed_heading">Your Order Has Been Placed!</string>
+    <string name="order_placed_subtitle">Thank you for shopping with The Spiritual Shop.</string>
+    <string name="demo_disclaimer">The Spiritual Shop • Authentic Puja Samagri, Pandit Ji &amp; Vedic Services</string>
+</resources>

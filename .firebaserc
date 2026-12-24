@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "the-spiritual-shop-6a89e"
+  },
+  "targets": {
+    "the-spiritual-shop-6a89e": {
+      "hosting": {
+        "admin": [
+          "the-spiritual-shop-6a89e"
+        ],
+        "web": [
+          "the-spiritual-shop-web"
+        ]
+      }
+    }
+  }
+}

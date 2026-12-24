@@ -1,0 +1,16 @@
+{
+  "name": "The Spiritual Shop, Pandit Ji",
+  "short_name": "TSS Pandit Ji",
+  "description": "Dedicated Pandit Ji Partner App for The Spiritual Shop — Login, Registration, Live Online/Offline, Chat/Call Availability & Puja Bookings.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FBF7EC",
+  "theme_color": "#C85000",
+  "icons": [
+    {
+      "src": "../app/src/main/res/drawable/img_brand_logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

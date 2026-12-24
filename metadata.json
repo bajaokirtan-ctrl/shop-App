@@ -1,0 +1,6 @@
+{
+  "name": "The Spiritual Shop",
+  "description": "पूजन सामग्री, Spiritual Gifts & Expert Consultancy — Premium Indian spiritual e-commerce store, Pandit Ji booking, Puja & Katha services, and Vedic astrology consultancy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

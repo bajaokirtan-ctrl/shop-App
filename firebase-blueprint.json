@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated customer profile, wishlist product IDs, and recent search terms.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching the document ID." },
+        "fullName": { "type": "string", "description": "Customer full name." },
+        "mobile": { "type": "string", "description": "10-digit Indian mobile number (optional at initial sign-in)." },
+        "email": { "type": "string", "description": "Registered email address." },
+        "avatarIndex": { "type": "integer", "description": "Selected avatar color index (0..3)." },
+        "wishlistIds": { "type": "array", "description": "Bounded list of wishlisted catalog product IDs (max 100)." },
+        "recentSearches": { "type": "array", "description": "Bounded list of recent search queries (max 15)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "fullName", "email", "avatarIndex", "createdAt", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Item stored in a user's persistent shopping cart.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "Catalog product ID matching document ID." },
+        "quantity": { "type": "integer", "description": "Quantity between 1 and 10." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["productId", "quantity", "createdAt", "updatedAt"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Saved Pan India delivery address for a customer.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "mobile": { "type": "string" },
+        "alternateMobile": { "type": "string" },
+        "email": { "type": "string" },
+        "houseFlat": { "type": "string" },
+        "streetArea": { "type": "string" },
+        "landmark": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "pinCode": { "type": "string" },
+        "type": { "type": "string", "enum": ["HOME", "OFFICE", "OTHER"] },
+        "defaultAddress": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "mobile", "email", "houseFlat", "streetArea", "city", "state", "pinCode", "type", "defaultAddress", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer Cash-on-Delivery order with status timeline.",
+      "type": "object",
+      "properties": {
+        "orderDate": { "type": "string" },
+        "expectedDeliveryDate": { "type": "string" },
+        "items": { "type": "array", "description": "Bounded list of ordered line-item maps (max 30)." },
+        "addressSummary": { "type": "string" },
+        "addressName": { "type": "string" },
+        "addressMobile": { "type": "string" },
+        "addressEmail": { "type": "string" },
+        "addressPinCode": { "type": "string" },
+        "subtotal": { "type": "integer" },
+        "discount": { "type": "integer" },
+        "deliveryCharge": { "type": "integer" },
+        "totalAmount": { "type": "integer" },
+        "paymentMethod": { "type": "string" },
+        "currentStep": { "type": "string", "enum": ["PLACED", "CONFIRMED", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "DELIVERED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderDate", "expectedDeliveryDate", "items", "addressSummary", "addressName", "addressMobile", "subtotal", "discount", "deliveryCharge", "totalAmount", "paymentMethod", "currentStep", "status", "createdAt", "updatedAt"]
+    },
+    "PanditBooking": {
+      "title": "PanditBooking",
+      "description": "Customer Pandit Ji ceremony booking.",
+      "type": "object",
+      "properties": {
+        "panditId": { "type": "string" },
+        "panditName": { "type": "string" },
+        "customerName": { "type": "string" },
+        "mobile": { "type": "string" },
+        "email": { "type": "string" },
+        "pujaType": { "type": "string" },
+        "preferredDate": { "type": "string" },
+        "preferredTime": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "pinCode": { "type": "string" },
+        "address": { "type": "string" },
+        "participants": { "type": "string" },
+        "languagePreference": { "type": "string" },
+        "specialRequirements": { "type": "string" },
+        "locationPreference": { "type": "string", "enum": ["HOME", "TEMPLE", "OTHER"] },
+        "samagriOption": { "type": "string", "enum": ["PANDIT_ONLY", "PANDIT_PLUS_SAMAGRI", "COMPLETE_ARRANGEMENT"] },
+        "panditCharges": { "type": "integer" },
+        "samagriCharges": { "type": "integer" },
+        "serviceCharges": { "type": "integer" },
+        "totalAmount": { "type": "integer" },
+        "bookingDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["UPCOMING", "COMPLETED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["panditId", "panditName", "customerName", "mobile", "email", "pujaType", "preferredDate", "preferredTime", "city", "state", "pinCode", "address", "locationPreference", "samagriOption", "panditCharges", "samagriCharges", "serviceCharges", "totalAmount", "bookingDate", "status", "createdAt", "updatedAt"]
+    },
+    "PujaBooking": {
+      "title": "PujaBooking",
+      "description": "Customer Puja & Katha service booking.",
+      "type": "object",
+      "properties": {
+        "serviceId": { "type": "string" },
+        "serviceName": { "type": "string" },
+        "customerName": { "type": "string" },
+        "mobile": { "type": "string" },
+        "email": { "type": "string" },
+        "preferredDate": { "type": "string" },
+        "preferredTime": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "pinCode": { "type": "string" },
+        "address": { "type": "string" },
+        "participants": { "type": "string" },
+        "specialInstructions": { "type": "string" },
+        "samagriOption": { "type": "string", "enum": ["PANDIT_ONLY", "PANDIT_PLUS_SAMAGRI", "COMPLETE_ARRANGEMENT"] },
+        "totalEstimatedAmount": { "type": "integer" },
+        "bookingDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["UPCOMING", "COMPLETED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceId", "serviceName", "customerName", "mobile", "email", "preferredDate", "preferredTime", "city", "state", "pinCode", "address", "samagriOption", "totalEstimatedAmount", "bookingDate", "status", "createdAt", "updatedAt"]
+    },
+    "ConsultancyBooking": {
+      "title": "ConsultancyBooking",
+      "description": "Customer Astrology, Numerology, Tarot, or Vastu consultation booking.",
+      "type": "object",
+      "properties": {
+        "serviceId": { "type": "string" },
+        "serviceName": { "type": "string" },
+        "expertName": { "type": "string" },
+        "fullName": { "type": "string" },
+        "mobile": { "type": "string" },
+        "email": { "type": "string" },
+        "dateOfBirth": { "type": "string" },
+        "birthTime": { "type": "string" },
+        "birthPlace": { "type": "string" },
+        "consultationMode": { "type": "string", "enum": ["PHONE", "VIDEO", "ONLINE"] },
+        "preferredDate": { "type": "string" },
+        "preferredTime": { "type": "string" },
+        "additionalInfo": { "type": "string" },
+        "fee": { "type": "integer" },
+        "bookingDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["UPCOMING", "COMPLETED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceId", "serviceName", "expertName", "fullName", "mobile", "email", "consultationMode", "preferredDate", "preferredTime", "fee", "bookingDate", "status", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Per-user order and booking notification item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "readFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "category", "readFlag", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated customer profile, wishlist, and recent searches."
+    },
+    "/users/{userId}/cart/{productId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "User's real-time synced shopping cart."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/Address" },
+      "description": "User's saved delivery addresses (PII isolated to owner)."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "User's shopping orders and tracking status."
+    },
+    "/users/{userId}/panditBookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/PanditBooking" },
+      "description": "User's Pandit Ji ceremony bookings."
+    },
+    "/users/{userId}/pujaBookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/PujaBooking" },
+      "description": "User's Puja & Katha arrangement bookings."
+    },
+    "/users/{userId}/consultancyBookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/ConsultancyBooking" },
+      "description": "User's Vedic Astrology, Numerology, Tarot & Vastu consultation bookings."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User's real-time order and booking notifications."
+    },
+    "/admins/{adminId}": {
+      "schema": { "type": "object" },
+      "description": "Server/Console-managed admin role registry (client writes strictly denied)."
+    },
+    "/products/{productId}": {
+      "schema": { "type": "object" },
+      "description": "Live storefront product catalog with prices, images, openingStock, closingStock, and stock status."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "type": "object" },
+      "description": "Live home screen promotional carousel banners."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "type": "object" },
+      "description": "Live storefront categories, images, and subcategories."
+    },
+    "/pandits/{panditId}": {
+      "schema": { "type": "object" },
+      "description": "Live Vedic Pandit Ji directory profiles."
+    },
+    "/pujaServices/{serviceId}": {
+      "schema": { "type": "object" },
+      "description": "Live Puja & Katha service packages."
+    },
+    "/consultancyServices/{serviceId}": {
+      "schema": { "type": "object" },
+      "description": "Live Expert Consultancy services."
+    },
+    "/mantras/{mantraId}": {
+      "schema": { "type": "object" },
+      "description": "Live Vedic & devotional mantras managed from the backend admin panel."
+    },
+    "/panditApplications/{uid}": {
+      "schema": { "type": "object" },
+      "description": "Private Pandit Ji registration profiles and admin-verified bank/UPI details (strictly owner + admin access)."
+    },
+    "/panditBookingRequests/{bookingId}": {
+      "schema": { "type": "object" },
+      "description": "Live Puja & Samagri booking dispatch queue shared between customer, assigned Pandit Ji, and Admin."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "type": "object" },
+      "description": "Live store settings (storeName, tagline, announcementBar, freeDeliveryThreshold, deliveryCharge, codEnabled)."
+    }
+  }
+}

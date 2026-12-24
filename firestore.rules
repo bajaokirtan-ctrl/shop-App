@@ -1,0 +1,763 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Default-Deny Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Zero-Trust Owner & Authorized Team Admin authorization:
+    // Accepts Firebase custom claim `admin == true`, `/admins/{uid}`, `/adminUsers/{uid}`,
+    // verified store owner email (`bajaokirtan@gmail.com`), or verified email pre-authorized in `/adminInvites/{email}`.
+    function isPrimaryAdmin() {
+      return isSignedIn() && (
+        ('admin' in request.auth.token && request.auth.token.admin == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid)) ||
+        ('email' in request.auth.token &&
+         'email_verified' in request.auth.token &&
+         request.auth.token.email_verified == true &&
+         request.auth.token.email.lower() == 'bajaokirtan@gmail.com')
+      );
+    }
+
+    function isInvitedAdmin() {
+      return isSignedIn() &&
+        'email' in request.auth.token &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true &&
+        exists(/databases/$(database)/documents/adminInvites/$(request.auth.token.email.lower()));
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || isInvitedAdmin();
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // 3. Entity Validation Helpers (Anti-Update-Gap)
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             isValidOptionalString(data, 'mobile', 20) &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.avatarIndex is int && data.avatarIndex >= 0 && data.avatarIndex <= 10 &&
+             (!('wishlistIds' in data) || (data.wishlistIds is list && data.wishlistIds.size() <= 100 && (data.wishlistIds.size() == 0 || data.wishlistIds[0] is string))) &&
+             (!('recentSearches' in data) || (data.recentSearches is list && data.recentSearches.size() <= 15 && (data.recentSearches.size() == 0 || data.recentSearches[0] is string))) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCartItem(data, productId) {
+      return data.productId is string && data.productId == productId &&
+             data.productId.size() <= 64 &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 10 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAddress(data) {
+      return data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 15 &&
+             isValidOptionalString(data, 'alternateMobile', 15) &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.houseFlat is string && data.houseFlat.size() >= 1 && data.houseFlat.size() <= 120 &&
+             data.streetArea is string && data.streetArea.size() >= 1 && data.streetArea.size() <= 160 &&
+             isValidOptionalString(data, 'landmark', 120) &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+             data.state is string && data.state.size() >= 1 && data.state.size() <= 80 &&
+             data.pinCode is string && data.pinCode.size() == 6 && data.pinCode.matches('^[0-9]{6}$') &&
+             data.type in ['HOME', 'OFFICE', 'OTHER'] &&
+             data.defaultAddress is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrder(data) {
+      return data.orderDate is string && data.orderDate.size() >= 1 && data.orderDate.size() <= 40 &&
+             data.expectedDeliveryDate is string && data.expectedDeliveryDate.size() >= 1 && data.expectedDeliveryDate.size() <= 80 &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 30 && data.items[0] is map &&
+             data.addressSummary is string && data.addressSummary.size() >= 5 && data.addressSummary.size() <= 400 &&
+             data.addressName is string && data.addressName.size() >= 1 && data.addressName.size() <= 100 &&
+             data.addressMobile is string && data.addressMobile.size() >= 10 && data.addressMobile.size() <= 15 &&
+             isValidOptionalString(data, 'addressEmail', 160) &&
+             isValidOptionalString(data, 'addressPinCode', 10) &&
+             isValidOptionalString(data, 'couponCode', 40) &&
+             data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 5000000 &&
+             data.discount is number && data.discount >= 0 && data.discount <= 5000000 &&
+             data.deliveryCharge is number && data.deliveryCharge >= 0 && data.deliveryCharge <= 50000 &&
+             data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 5000000 &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 60 &&
+             data.currentStep in ['PLACED', 'CONFIRMED', 'PACKED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'] &&
+             data.status in ['ACTIVE', 'DELIVERED', 'CANCELLED', 'RETURNED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPanditBooking(data) {
+      return data.panditId is string && data.panditId.size() >= 1 && data.panditId.size() <= 64 &&
+             data.panditName is string && data.panditName.size() >= 1 && data.panditName.size() <= 120 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+             data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 15 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.pujaType is string && data.pujaType.size() >= 1 && data.pujaType.size() <= 120 &&
+             data.preferredDate is string && data.preferredDate.size() >= 1 && data.preferredDate.size() <= 40 &&
+             data.preferredTime is string && data.preferredTime.size() >= 1 && data.preferredTime.size() <= 40 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+             data.state is string && data.state.size() >= 1 && data.state.size() <= 80 &&
+             data.pinCode is string && data.pinCode.size() == 6 && data.pinCode.matches('^[0-9]{6}$') &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 300 &&
+             isValidOptionalString(data, 'participants', 20) &&
+             isValidOptionalString(data, 'languagePreference', 60) &&
+             isValidOptionalString(data, 'specialRequirements', 500) &&
+             isValidOptionalString(data, 'panditUserId', 128) &&
+             isValidOptionalString(data, 'samagriDetails', 800) &&
+             isValidOptionalString(data, 'panditVerificationStatus', 32) &&
+             isValidOptionalString(data, 'panditNote', 500) &&
+             data.locationPreference in ['HOME', 'TEMPLE', 'OTHER'] &&
+             data.samagriOption in ['PANDIT_ONLY', 'PANDIT_PLUS_SAMAGRI', 'COMPLETE_ARRANGEMENT'] &&
+             data.panditCharges is number && data.panditCharges >= 0 && data.panditCharges <= 1000000 &&
+             data.samagriCharges is number && data.samagriCharges >= 0 && data.samagriCharges <= 1000000 &&
+             data.serviceCharges is number && data.serviceCharges >= 0 && data.serviceCharges <= 100000 &&
+             data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 2000000 &&
+             data.bookingDate is string && data.bookingDate.size() >= 1 && data.bookingDate.size() <= 40 &&
+             data.status in ['UPCOMING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPujaBooking(data) {
+      return data.serviceId is string && data.serviceId.size() >= 1 && data.serviceId.size() <= 64 &&
+             data.serviceName is string && data.serviceName.size() >= 1 && data.serviceName.size() <= 140 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+             data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 15 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.preferredDate is string && data.preferredDate.size() >= 1 && data.preferredDate.size() <= 40 &&
+             data.preferredTime is string && data.preferredTime.size() >= 1 && data.preferredTime.size() <= 40 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+             data.state is string && data.state.size() >= 1 && data.state.size() <= 80 &&
+             data.pinCode is string && data.pinCode.size() == 6 && data.pinCode.matches('^[0-9]{6}$') &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 300 &&
+             isValidOptionalString(data, 'participants', 20) &&
+             isValidOptionalString(data, 'specialInstructions', 500) &&
+             data.samagriOption in ['PANDIT_ONLY', 'PANDIT_PLUS_SAMAGRI', 'COMPLETE_ARRANGEMENT'] &&
+             data.totalEstimatedAmount is number && data.totalEstimatedAmount >= 0 && data.totalEstimatedAmount <= 5000000 &&
+             data.bookingDate is string && data.bookingDate.size() >= 1 && data.bookingDate.size() <= 40 &&
+             data.status in ['UPCOMING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidConsultancyBooking(data) {
+      return data.serviceId is string && data.serviceId.size() >= 1 && data.serviceId.size() <= 64 &&
+             data.serviceName is string && data.serviceName.size() >= 1 && data.serviceName.size() <= 140 &&
+             data.expertName is string && data.expertName.size() >= 1 && data.expertName.size() <= 140 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 15 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             isValidOptionalString(data, 'dateOfBirth', 30) &&
+             isValidOptionalString(data, 'birthTime', 30) &&
+             isValidOptionalString(data, 'birthPlace', 120) &&
+             data.consultationMode in ['PHONE', 'VIDEO', 'ONLINE'] &&
+             data.preferredDate is string && data.preferredDate.size() >= 1 && data.preferredDate.size() <= 40 &&
+             data.preferredTime is string && data.preferredTime.size() >= 1 && data.preferredTime.size() <= 40 &&
+             isValidOptionalString(data, 'additionalInfo', 600) &&
+             data.fee is number && data.fee >= 0 && data.fee <= 500000 &&
+             data.bookingDate is string && data.bookingDate.size() >= 1 && data.bookingDate.size() <= 40 &&
+             data.status in ['UPCOMING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNotification(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 500 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.readFlag is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCatalogProduct(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 180 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 128 &&
+             isValidOptionalString(data, 'subcategory', 120) &&
+             isValidOptionalString(data, 'brand', 120) &&
+             data.price is number && data.price >= 0 && data.price <= 5000000 &&
+             (!('mrp' in data) || data.mrp == null || (data.mrp is number && data.mrp >= 0 && data.mrp <= 5000000)) &&
+             (!('openingStock' in data) || data.openingStock == null || (data.openingStock is number && data.openingStock >= 0 && data.openingStock <= 1000000)) &&
+             (!('closingStock' in data) || data.closingStock == null || (data.closingStock is number && data.closingStock >= 0 && data.closingStock <= 1000000)) &&
+             (!('inStock' in data) || data.inStock == null || data.inStock is bool) &&
+             (!('active' in data) || data.active == null || data.active is bool) &&
+             (!('imageUrls' in data) || data.imageUrls == null || (data.imageUrls is list && data.imageUrls.size() <= 12));
+    }
+
+    function isValidCoupon(data) {
+      return data.code is string && data.code.size() >= 2 && data.code.size() <= 32 &&
+             data.discountType in ['PERCENTAGE', 'FIXED'] &&
+             data.discountValue is number && data.discountValue > 0 && data.discountValue <= 500000 &&
+             (!('minOrderValue' in data) || data.minOrderValue == null || (data.minOrderValue is number && data.minOrderValue >= 0)) &&
+             (!('maxDiscount' in data) || data.maxDiscount == null || (data.maxDiscount is number && data.maxDiscount >= 0)) &&
+             (!('active' in data) || data.active == null || data.active is bool);
+    }
+
+    function isValidCustomerReview(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128 &&
+             data.reviewerName is string && data.reviewerName.size() >= 1 && data.reviewerName.size() <= 100 &&
+             data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() >= 2 && data.comment.size() <= 1000 &&
+             data.status == 'PENDING' &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidPanditApplication(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 80 &&
+             data.lastName is string && data.lastName.size() >= 1 && data.lastName.size() <= 80 &&
+             data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 15 &&
+             isValidOptionalString(data, 'whatsappNumber', 15) &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.dateOfBirth is string && data.dateOfBirth.size() >= 6 && data.dateOfBirth.size() <= 20 &&
+             isValidOptionalString(data, 'gender', 24) &&
+             isValidOptionalString(data, 'qualification', 200) &&
+             (!('experienceYears' in data) || (data.experienceYears is number && data.experienceYears >= 0 && data.experienceYears <= 80)) &&
+             data.skills is list && data.skills.size() >= 1 && data.skills.size() <= 60 &&
+             data.languages is list && data.languages.size() >= 1 && data.languages.size() <= 25 &&
+             data.currentLocation is string && data.currentLocation.size() >= 2 && data.currentLocation.size() <= 240 &&
+             isValidOptionalString(data, 'address', 400) &&
+             isValidOptionalString(data, 'city', 100) &&
+             isValidOptionalString(data, 'state', 100) &&
+             isValidOptionalString(data, 'availableFromTime', 30) &&
+             isValidOptionalString(data, 'availableToTime', 30) &&
+             isValidOptionalString(data, 'availabilityTimeFrame', 160) &&
+             isValidOptionalString(data, 'bio', 25000) &&
+             isValidOptionalString(data, 'profileImageUrl', 750000) &&
+             isValidOptionalString(data, 'bankAccountHolderName', 120) &&
+             isValidOptionalString(data, 'bankName', 120) &&
+             isValidOptionalString(data, 'bankAccountNumber', 32) &&
+             isValidOptionalString(data, 'bankIfscCode', 20) &&
+             isValidOptionalString(data, 'upiId', 120) &&
+             data.verificationStatus in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             data.bankVerified is bool;
+    }
+
+    function isValidPanditBookingRequest(data) {
+      return data.bookingId is string && data.bookingId.size() >= 1 && data.bookingId.size() <= 80 &&
+             data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+             data.panditId is string && data.panditId.size() >= 1 && data.panditId.size() <= 128 &&
+             isValidOptionalString(data, 'panditUserId', 128) &&
+             data.panditName is string && data.panditName.size() >= 1 && data.panditName.size() <= 120 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+             data.mobile is string && data.mobile.size() >= 10 && data.mobile.size() <= 15 &&
+             data.pujaType is string && data.pujaType.size() >= 1 && data.pujaType.size() <= 140 &&
+             data.samagriOption in ['PANDIT_ONLY', 'PANDIT_PLUS_SAMAGRI', 'COMPLETE_ARRANGEMENT'] &&
+             isValidOptionalString(data, 'samagriDetails', 800) &&
+             data.preferredDate is string && data.preferredDate.size() >= 1 && data.preferredDate.size() <= 40 &&
+             data.preferredTime is string && data.preferredTime.size() >= 1 && data.preferredTime.size() <= 40 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 350 &&
+             data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 2000000 &&
+             data.status in ['UPCOMING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] &&
+             data.panditVerificationStatus in ['PENDING', 'VERIFIED', 'CONFIRMED', 'DECLINED'];
+    }
+
+    function hasNoPrivateBankFields(data) {
+      return !('bankAccountNumber' in data) &&
+             !('bankIfscCode' in data) &&
+             !('bankAccountHolderName' in data) &&
+             !('bankName' in data) &&
+             !('upiId' in data);
+    }
+
+    // 4. Admin Role Registries & Owner-Authorized Team Invites (prevents customer self-promotion)
+    match /admins/{adminId} {
+      allow get: if isOwner(adminId) || isPrimaryAdmin();
+      allow list: if isPrimaryAdmin();
+      allow create, update, delete: if isPrimaryAdmin() && isValidId(adminId);
+    }
+
+    match /adminUsers/{adminUid} {
+      allow get: if isOwner(adminUid) && isAdmin();
+      allow list, write: if false;
+    }
+
+    match /adminInvites/{inviteEmail} {
+      allow get: if isPrimaryAdmin() ||
+                    (isSignedIn() && 'email' in request.auth.token && request.auth.token.email.lower() == inviteEmail);
+      allow list, create, update, delete: if isPrimaryAdmin();
+    }
+
+    // 5. Public Storefront Catalog, CMS, Coupons & Live App Configuration (Public Read, Admin-Only Write)
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(productId) && isValidCatalogProduct(incoming());
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(bannerId);
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /homeSections/{sectionId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(sectionId);
+    }
+
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(serviceId);
+    }
+
+    match /pandits/{panditId} {
+      allow read: if true;
+      allow create: if isValidId(panditId) && hasNoPrivateBankFields(incoming()) && (
+        isAdmin() ||
+        (isSignedIn() &&
+         panditId == 'pandit_' + request.auth.uid &&
+         incoming().panditUserId == request.auth.uid &&
+         incoming().active == false &&
+         incoming().isLiveOnline == false &&
+         incoming().isVerified == false &&
+         incoming().verificationStatus == 'PENDING')
+      );
+      allow delete: if isAdmin() && isValidId(panditId);
+      allow update: if isValidId(panditId) && hasNoPrivateBankFields(incoming()) && (
+        isAdmin() ||
+        (isSignedIn() &&
+         existing().panditUserId == request.auth.uid &&
+         existing().active == true &&
+         (!('verificationStatus' in existing()) || existing().verificationStatus == 'APPROVED') &&
+         incoming().diff(existing()).affectedKeys().hasOnly([
+           'isLiveOnline', 'availabilityText', 'availableTimeFrame', 'currentLocation', 'city', 'state',
+           'acceptChats', 'acceptCalls', 'acceptVideoCalls',
+           'chatRate', 'callRate', 'videoCallRate',
+           'chatDiscountPercent', 'callDiscountPercent', 'updatedAt'
+         ])) ||
+        (isSignedIn() &&
+         panditId == 'pandit_' + request.auth.uid &&
+         existing().panditUserId == request.auth.uid &&
+         existing().active == false &&
+         existing().verificationStatus in ['PENDING', 'REJECTED'] &&
+         incoming().panditUserId == request.auth.uid &&
+         incoming().active == false &&
+         incoming().isLiveOnline == false &&
+         incoming().isVerified == false &&
+         incoming().verificationStatus == 'PENDING')
+      );
+    }
+
+    // 5b. Private Pandit Ji Registration & Bank/UPI Verification Applications
+    // Bank details & UPI live strictly here — NEVER copied to public /pandits/{panditId}.
+    match /panditApplications/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(uid) && (
+        isAdmin() ||
+        (isOwner(uid) &&
+         incoming().userId == uid &&
+         incoming().verificationStatus == 'PENDING' &&
+         incoming().bankVerified == false &&
+         (!('isLiveOnline' in incoming()) || incoming().isLiveOnline == false) &&
+         isValidPanditApplication(incoming()))
+      );
+
+      allow update: if isValidId(uid) && (
+        isAdmin() ||
+        (isOwner(uid) &&
+         incoming().userId == uid && (
+           // Approved Pandit toggling their Live ON/OFF availability, location, or time frame
+           (existing().verificationStatus == 'APPROVED' &&
+            incoming().verificationStatus == 'APPROVED' &&
+            incoming().bankVerified == existing().bankVerified &&
+            (!('livePanditId' in incoming()) || incoming().livePanditId == existing().livePanditId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'isLiveOnline', 'currentLocation', 'city', 'state',
+              'availableFromTime', 'availableToTime', 'availabilityTimeFrame',
+              'acceptChats', 'acceptCalls', 'acceptVideoCalls',
+              'chatRate', 'callRate', 'videoCallRate',
+              'chatDiscountPercent', 'callDiscountPercent', 'updatedAt'
+            ])) ||
+           // Pending or Rejected Pandit editing & resubmitting application (cannot self-approve or go live)
+           (existing().verificationStatus in ['PENDING', 'REJECTED'] &&
+            incoming().verificationStatus == 'PENDING' &&
+            incoming().bankVerified == false &&
+            (!('isLiveOnline' in incoming()) || incoming().isLiveOnline == false) &&
+            isValidPanditApplication(incoming()))
+         ))
+      );
+
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // 5c. Live Pandit Booking Dispatch & Verification Queue (Customer + Assigned Pandit + Admin)
+    match /panditBookingRequests/{bookingId} {
+      allow get: if isAdmin() ||
+                    (isSignedIn() && resource != null &&
+                     (resource.data.customerId == request.auth.uid ||
+                      resource.data.panditUserId == request.auth.uid));
+      allow list: if isAdmin() ||
+                     (isSignedIn() &&
+                      (resource.data.customerId == request.auth.uid ||
+                       resource.data.panditUserId == request.auth.uid));
+
+      allow create: if isSignedIn() &&
+                       isValidId(bookingId) &&
+                       incoming().customerId == request.auth.uid &&
+                       incoming().status == 'UPCOMING' &&
+                       incoming().panditVerificationStatus == 'PENDING' &&
+                       isValidPanditBookingRequest(incoming());
+
+      allow update: if isValidId(bookingId) && (
+        isAdmin() ||
+        (isSignedIn() &&
+         existing().panditUserId == request.auth.uid &&
+         incoming().customerId == existing().customerId &&
+         incoming().panditUserId == existing().panditUserId &&
+         incoming().panditVerificationStatus in ['VERIFIED', 'CONFIRMED', 'DECLINED'] &&
+         incoming().status in ['UPCOMING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'] &&
+         incoming().diff(existing()).affectedKeys().hasOnly([
+           'panditVerificationStatus', 'status', 'panditNote', 'samagriVerified',
+           'verifiedAt', 'confirmedAt', 'updatedAt'
+         ]))
+      );
+
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    match /pujaServices/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(serviceId);
+    }
+
+    match /consultancyServices/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(serviceId);
+    }
+
+    match /mantras/{mantraId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(mantraId);
+    }
+
+    match /mantraAudio/{audioDocId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(audioDocId);
+    }
+
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(couponId) && isValidCoupon(incoming());
+      allow delete: if isAdmin() && isValidId(couponId);
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if (resource != null && resource.data.status == 'APPROVED') ||
+                     (isSignedIn() && resource != null && resource.data.userId == request.auth.uid) ||
+                     isAdmin();
+      allow create: if isSignedIn() && isValidId(reviewId) && isValidCustomerReview(incoming());
+      allow update: if isAdmin() && isValidId(reviewId);
+      allow delete: if (isSignedIn() && resource != null && resource.data.userId == request.auth.uid) || isAdmin();
+    }
+
+    match /appConfig/{configId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(configId);
+    }
+
+    match /appSettings/{configId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(configId);
+    }
+
+    match /shippingSettings/{configId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(configId);
+    }
+
+    // Real-time Backend Permissions & Feature Flags (Instant live read by Android & Web; Admin-only write)
+    match /appPermissions/{permId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(permId);
+    }
+
+    match /featureFlags/{flagId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(flagId);
+    }
+
+    // 6. Admin Operations Logs (Audit Trail, Inventory Movements, Broadcasts)
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId);
+      allow update, delete: if false;
+    }
+
+    match /inventoryMovements/{movementId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidId(movementId);
+      allow update, delete: if false;
+    }
+
+    match /broadcasts/{broadcastId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidId(broadcastId);
+      allow update, delete: if false;
+    }
+
+    // Top-level server-managed mirrors (written via Cloud Functions Admin SDK)
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /panditBookings/{bookingId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /pujaBookings/{bookingId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /consultancyBookings/{bookingId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    // 7. Admin Collection-Group Read Queries for Orders & Service Bookings
+    match /{path=**}/orders/{orderId} {
+      allow read: if isAdmin();
+    }
+
+    match /{path=**}/panditBookings/{bookingId} {
+      allow read: if isAdmin();
+    }
+
+    match /{path=**}/pujaBookings/{bookingId} {
+      allow read: if isAdmin();
+    }
+
+    match /{path=**}/consultancyBookings/{bookingId} {
+      allow read: if isAdmin();
+    }
+
+    // 8. User Root Document & PII-Isolated Subcollections
+    match /users/{userId} {
+      allow get: if (isOwner(userId) && isValidId(userId)) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId) && (
+                       isAdmin() ||
+                       (isOwner(userId) &&
+                        incoming().keys().hasAll(['userId', 'fullName', 'email', 'avatarIndex', 'createdAt', 'updatedAt']) &&
+                        incoming().keys().hasOnly(['userId', 'fullName', 'mobile', 'email', 'avatarIndex', 'wishlistIds', 'recentSearches', 'createdAt', 'updatedAt']) &&
+                        isValidUserProfile(incoming(), userId))
+                     );
+
+      allow update: if isValidId(userId) && (
+                       (isOwner(userId) &&
+                        isValidUserProfile(incoming(), userId) &&
+                        incoming().userId == existing().userId &&
+                        incoming().createdAt == existing().createdAt &&
+                        incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'mobile', 'email', 'avatarIndex', 'wishlistIds', 'recentSearches', 'updatedAt'])) ||
+                       (isAdmin() &&
+                        incoming().diff(existing()).affectedKeys().hasOnly([
+                          'accountStatus', 'role', 'permissions', 'isApprovedPandit',
+                          'panditStatus', 'canGoLive', 'adminNotes', 'updatedAt'
+                        ]))
+                     );
+
+      allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+
+      // Shopping Cart Subcollection
+      match /cart/{productId} {
+        allow get: if isOwner(userId) && isValidId(productId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         incoming().keys().hasAll(['productId', 'quantity', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['productId', 'quantity', 'createdAt', 'updatedAt']) &&
+                         isValidCartItem(incoming(), productId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         isValidCartItem(incoming(), productId) &&
+                         incoming().productId == existing().productId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(productId);
+      }
+
+      // Saved Delivery Addresses Subcollection
+      match /addresses/{addressId} {
+        allow get: if (isOwner(userId) && isValidId(addressId)) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+                         isValidId(addressId) &&
+                         incoming().keys().hasAll(['fullName', 'mobile', 'email', 'houseFlat', 'streetArea', 'city', 'state', 'pinCode', 'type', 'defaultAddress', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['fullName', 'mobile', 'alternateMobile', 'email', 'houseFlat', 'streetArea', 'landmark', 'city', 'state', 'pinCode', 'type', 'defaultAddress', 'createdAt', 'updatedAt']) &&
+                         isValidAddress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(addressId) &&
+                         isValidAddress(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'mobile', 'alternateMobile', 'email', 'houseFlat', 'streetArea', 'landmark', 'city', 'state', 'pinCode', 'type', 'defaultAddress', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(addressId);
+      }
+
+      // Orders Subcollection (Terminal-state locked for customers; Admin can manage fulfillment)
+      match /orders/{orderId} {
+        allow get: if (isOwner(userId) && isValidId(orderId)) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         incoming().status == 'ACTIVE' &&
+                         incoming().currentStep == 'PLACED' &&
+                         incoming().keys().hasAll(['orderDate', 'expectedDeliveryDate', 'items', 'addressSummary', 'addressName', 'addressMobile', 'subtotal', 'discount', 'deliveryCharge', 'totalAmount', 'paymentMethod', 'currentStep', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['orderDate', 'expectedDeliveryDate', 'items', 'addressSummary', 'addressName', 'addressMobile', 'addressEmail', 'addressPinCode', 'couponCode', 'subtotal', 'discount', 'deliveryCharge', 'totalAmount', 'paymentMethod', 'currentStep', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidOrder(incoming());
+
+        allow update: if isValidId(orderId) && isAdmin();
+
+        allow delete: if false;
+      }
+
+      // Pandit Ji Bookings Subcollection
+      match /panditBookings/{bookingId} {
+        allow get: if (isOwner(userId) && isValidId(bookingId)) || isAdmin() ||
+                      (isSignedIn() && resource != null && resource.data.panditUserId == request.auth.uid);
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+                         isValidId(bookingId) &&
+                         incoming().status == 'UPCOMING' &&
+                         incoming().keys().hasAll(['panditId', 'panditName', 'customerName', 'mobile', 'email', 'pujaType', 'preferredDate', 'preferredTime', 'city', 'state', 'pinCode', 'address', 'locationPreference', 'samagriOption', 'panditCharges', 'samagriCharges', 'serviceCharges', 'totalAmount', 'bookingDate', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['panditId', 'panditUserId', 'panditName', 'customerName', 'mobile', 'email', 'pujaType', 'preferredDate', 'preferredTime', 'city', 'state', 'pinCode', 'address', 'participants', 'languagePreference', 'specialRequirements', 'locationPreference', 'samagriOption', 'samagriDetails', 'panditVerificationStatus', 'panditNote', 'panditCharges', 'samagriCharges', 'serviceCharges', 'totalAmount', 'bookingDate', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidPanditBooking(incoming());
+
+        allow update: if isValidId(bookingId) && (
+          isAdmin() ||
+          (isSignedIn() &&
+           existing().panditUserId == request.auth.uid &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'status', 'panditVerificationStatus', 'panditNote', 'updatedAt'
+           ]))
+        );
+
+        allow delete: if false;
+      }
+
+      // Puja & Katha Bookings Subcollection
+      match /pujaBookings/{bookingId} {
+        allow get: if (isOwner(userId) && isValidId(bookingId)) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+                         isValidId(bookingId) &&
+                         incoming().status == 'UPCOMING' &&
+                         incoming().keys().hasAll(['serviceId', 'serviceName', 'customerName', 'mobile', 'email', 'preferredDate', 'preferredTime', 'city', 'state', 'pinCode', 'address', 'samagriOption', 'totalEstimatedAmount', 'bookingDate', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['serviceId', 'serviceName', 'customerName', 'mobile', 'email', 'preferredDate', 'preferredTime', 'city', 'state', 'pinCode', 'address', 'participants', 'specialInstructions', 'samagriOption', 'totalEstimatedAmount', 'bookingDate', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidPujaBooking(incoming());
+
+        allow update: if isValidId(bookingId) && isAdmin();
+
+        allow delete: if false;
+      }
+
+      // Expert Consultancy Bookings Subcollection
+      match /consultancyBookings/{bookingId} {
+        allow get: if (isOwner(userId) && isValidId(bookingId)) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) &&
+                         isValidId(bookingId) &&
+                         incoming().status == 'UPCOMING' &&
+                         incoming().keys().hasAll(['serviceId', 'serviceName', 'expertName', 'fullName', 'mobile', 'email', 'consultationMode', 'preferredDate', 'preferredTime', 'fee', 'bookingDate', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['serviceId', 'serviceName', 'expertName', 'fullName', 'mobile', 'email', 'dateOfBirth', 'birthTime', 'birthPlace', 'consultationMode', 'preferredDate', 'preferredTime', 'additionalInfo', 'fee', 'bookingDate', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidConsultancyBooking(incoming());
+
+        allow update: if isValidId(bookingId) && isAdmin();
+
+        allow delete: if false;
+      }
+
+      // Notifications Subcollection (Admin Backend OR Assigned Pandit notifying linked booking customer/pandit)
+      match /notifications/{notificationId} {
+        allow get: if (isOwner(userId) && isValidId(notificationId)) || isAdmin();
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isValidId(notificationId) &&
+                         incoming().keys().hasAll(['title', 'message', 'category', 'readFlag', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['title', 'message', 'category', 'readFlag', 'bookingId', 'createdAt', 'updatedAt']) &&
+                         isValidNotification(incoming()) && (
+                           isAdmin() ||
+                           (isOwner(userId) &&
+                            notificationId.matches('^pandit_reg_[a-zA-Z0-9_\\-]+$') &&
+                            incoming().category == 'Pandit Portal' &&
+                            incoming().readFlag == false &&
+                            exists(/databases/$(database)/documents/panditApplications/$(userId))) ||
+                           (isSignedIn() &&
+                            'bookingId' in incoming() &&
+                            incoming().bookingId is string &&
+                            exists(/databases/$(database)/documents/panditBookingRequests/$(incoming().bookingId)) &&
+                            (
+                              (get(/databases/$(database)/documents/panditBookingRequests/$(incoming().bookingId)).data.panditUserId == request.auth.uid &&
+                               get(/databases/$(database)/documents/panditBookingRequests/$(incoming().bookingId)).data.customerId == userId) ||
+                              (get(/databases/$(database)/documents/panditBookingRequests/$(incoming().bookingId)).data.customerId == request.auth.uid &&
+                               get(/databases/$(database)/documents/panditBookingRequests/$(incoming().bookingId)).data.panditUserId == userId)
+                            ))
+                         );
+
+        allow update: if isOwner(userId) &&
+                         isValidId(notificationId) &&
+                         isValidNotification(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['readFlag', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(notificationId);
+      }
+    }
+  }
+}

@@ -1,0 +1,1739 @@
+# THE SPIRITUAL SHOP
+## PHASE 2 – COMPLETE BACKEND, HTML ADMIN PANEL, FIREBASE & REAL-TIME APP SYNCHRONIZATION
+
+### PROJECT OBJECTIVE
+
+Continue the existing Phase 1 project of The Spiritual Shop.
+
+Now develop a complete, production-oriented backend system and a powerful web-based HTML Admin Panel that connects directly with the existing Android Flutter application.
+
+The system must allow the owner to control, manage, update, enable, disable, add, edit and delete all app features, products, services, categories, content and business operations from a centralized Admin Panel.
+
+**Official Brand Name:** The Spiritual Shop
+
+**Tagline:** पूजन सामग्री, Spiritual Gifts & Expert Consultancy
+
+**Android Package ID:** com.thespiritualshop.app
+
+**Development Phase:** Phase 2 – Backend + Admin Dashboard + Firebase Integration
+
+**Admin Panel Technology:** HTML5, CSS3, JavaScript
+
+**Android Application:** Existing Flutter + Dart application
+
+**Backend:** Firebase
+
+**Database:** Cloud Firestore
+
+**Authentication:** Firebase Authentication with secure administrator authorization
+
+**Storage:** Firebase Cloud Storage
+
+**Server-side Operations:** Firebase Cloud Functions
+
+**Live Synchronization:** Firestore Real-Time Listeners
+
+---
+
+# 1. MOST IMPORTANT REQUIREMENT – PRESERVE PHASE 1
+
+Before development, inspect the complete existing Phase 1 Flutter application.
+
+Do not create an unrelated new application.
+
+Do not replace the existing frontend.
+
+Do not remove any existing feature.
+
+Do not change the existing logo, tagline, branding or design system.
+
+Preserve all existing screens, navigation, product pages, shopping cart, wishlist, customer profiles, Pandit Ji booking, Puja & Katha booking and consultancy modules.
+
+Your task is to connect all these existing features with a real Firebase backend.
+
+Replace the sample/mock data with Firebase-driven data.
+
+Every feature that was previously using local demo data must now use the appropriate live backend data.
+
+Keep the customer-facing UI unchanged unless a small modification is necessary for backend integration.
+
+---
+
+# 2. COMPLETE SYSTEM ARCHITECTURE
+
+Build three connected components:
+
+A. Flutter Android Customer Application
+
+B. HTML/CSS/JavaScript Web Admin Panel
+
+C. Firebase Backend Infrastructure
+
+Architecture:
+
+Flutter Android App
+        |
+        | Firebase SDK
+        |
+        v
+Firebase Authentication
+        |
+        v
+Cloud Firestore Database
+        |
+        +---- Products
+        +---- Categories
+        +---- Services
+        +---- Pandit Profiles
+        +---- Puja & Katha
+        +---- Consultancy
+        +---- Customers
+        +---- Orders
+        +---- Bookings
+        +---- Notifications
+        +---- App Settings
+        |
+        v
+Firebase Storage
+        |
+        v
+Product Images / Banners / Documents
+
+HTML Admin Panel
+        |
+        | Firebase SDK
+        |
+        v
+Firebase Authentication + Admin Authorization
+        |
+        v
+Firestore + Cloud Storage + Cloud Functions
+
+Both the Admin Panel and Android application must use the same Firebase project and the same database.
+
+There must be no separate disconnected database.
+
+---
+
+# 3. FIREBASE PROJECT SETUP
+
+Configure the existing Firebase project or create a new project for The Spiritual Shop.
+
+Enable:
+
+1. Firebase Authentication
+2. Cloud Firestore
+3. Firebase Storage
+4. Firebase Cloud Functions
+5. Firebase Cloud Messaging
+6. Firebase App Check
+7. Firebase Hosting
+
+Use the appropriate Firebase configuration for Android and Web.
+
+Provide:
+- Firebase Android configuration
+- Web Firebase configuration
+- Firestore initialization
+- Storage initialization
+- Cloud Functions initialization
+- Authentication initialization
+- Messaging initialization
+
+Never expose service account credentials, private keys or Admin SDK credentials in frontend HTML or Flutter code.
+
+Use Firebase client SDK only for operations permitted by Security Rules.
+
+Use Cloud Functions for privileged administrative operations.
+
+---
+
+# 4. ADMIN PANEL – COMPLETE HTML WEB APPLICATION
+
+Build a fully functional web-based Admin Panel using:
+
+- HTML5
+- CSS3
+- Vanilla JavaScript or modular JavaScript
+- Firebase Web SDK
+- Firestore
+- Firebase Storage
+- Firebase Authentication
+
+Do not build the Admin Panel as a static design or non-functional HTML template.
+
+Every button, form, table, filter, upload control, switch and action must perform its actual backend operation.
+
+The Admin Panel should have a premium professional dashboard design.
+
+### Admin UI Theme
+
+Use:
+- Ivory White
+- Premium Saffron
+- Deep Maroon
+- Golden Accents
+- Dark Charcoal Text
+
+The interface should be clean, responsive and optimized for desktop, tablet and mobile browsers.
+
+### Admin Panel Branding
+
+Display:
+
+The Spiritual Shop
+
+Admin Control Center
+
+Tagline:
+पूजन सामग्री, Spiritual Gifts & Expert Consultancy
+
+### Admin Access Requirements
+
+The owner wants a simple direct-access experience without email ID and password login.
+
+Implement the following:
+
+- The admin dashboard shell can open directly.
+- Do not require email ID or email-password login.
+- Protect administrative operations using Firebase Authentication with owner-only authorization.
+- Prefer a registered owner device with WebAuthn Passkey or an equivalent secure authentication method.
+- An alternative owner verification method can use Firebase Phone Authentication.
+- Assign the owner a verified admin custom claim using a secure server-side process.
+- Never give admin access based on a hardcoded password, hidden URL, frontend JavaScript variable or localStorage flag.
+- All unauthorized users must be denied access to administrative data and write operations.
+- Do not allow public registration for admin privileges.
+
+The owner should be able to open the dashboard conveniently on an authorized device without repeatedly entering an email and password.
+
+If an unauthorized visitor opens the admin URL, show a secure access-denied screen.
+
+---
+
+# 5. ADMIN DASHBOARD – MAIN OVERVIEW
+
+Create a comprehensive dashboard.
+
+### Dashboard Statistics
+
+Display live data:
+
+- Total Customers
+- Total Products
+- Active Products
+- Inactive Products
+- Total Orders
+- Pending Orders
+- Confirmed Orders
+- Shipped Orders
+- Delivered Orders
+- Cancelled Orders
+- Total Revenue
+- COD Orders
+- Total Pandits
+- Active Pandits
+- Total Puja Bookings
+- Total Katha Bookings
+- Total Consultancy Bookings
+
+### Dashboard Charts
+
+Create:
+
+- Daily Orders Chart
+- Weekly Sales Chart
+- Monthly Sales Chart
+- Revenue Overview
+- Popular Products
+- Most Booked Puja Services
+- Popular Categories
+- New Customers
+
+All dashboard data must come from Firestore or secure backend-generated aggregate data.
+
+Do not use hardcoded statistics.
+
+Include date filters:
+- Today
+- Last 7 Days
+- Last 30 Days
+- This Month
+- Custom Date Range
+
+---
+
+# 6. COMPLETE PRODUCT MANAGEMENT
+
+Create a dedicated Product Management section.
+
+The owner must be able to:
+
+- Add New Product
+- Edit Product
+- Delete Product
+- Duplicate Product
+- Activate Product
+- Deactivate Product
+- Feature Product
+- Unfeature Product
+- Update Product Price
+- Update MRP
+- Set Discount
+- Update Stock
+- Manage Product Images
+- Manage Product Descriptions
+- Manage Product Variants
+- Manage Product Categories
+
+### Product Form Fields
+
+- Product Name
+- Product Slug
+- Product SKU
+- Product Category
+- Subcategory
+- Short Description
+- Full Description
+- MRP
+- Selling Price
+- Discount Percentage
+- Stock Quantity
+- Product Images
+- Product Videos (optional)
+- Product Weight
+- Product Dimensions
+- Material
+- Product Specifications
+- Product Tags
+- Featured Product Toggle
+- Active / Inactive Toggle
+- Return Eligibility
+- Shipping Information
+
+### Product Variants
+
+Support:
+- Size
+- Color
+- Material
+- Quantity
+- SKU
+- Variant-specific price
+- Variant-specific stock
+
+### Image Management
+
+Allow:
+- Upload Multiple Images
+- Replace Image
+- Delete Image
+- Change Image Order
+- Set Main Product Image
+
+Store files in Firebase Storage.
+
+Save image URLs and metadata in Firestore.
+
+### Live Update Requirement
+
+When the owner adds or edits a product:
+
+1. Save the updated product in Firestore.
+2. Update the product listing in the Android app automatically.
+3. Update the product detail page automatically.
+4. Update search results automatically.
+5. Update relevant category listings automatically.
+
+No new APK should be required for normal product content updates.
+
+---
+
+# 7. CATEGORY & SUBCATEGORY MANAGEMENT
+
+Create complete category management.
+
+The owner can:
+
+- Add Category
+- Edit Category
+- Delete Category
+- Add Subcategory
+- Change Category Image
+- Change Category Name
+- Change Category Description
+- Reorder Categories
+- Enable / Disable Category
+- Enable / Disable Subcategory
+
+### Main Categories
+
+1. Puja Samagri
+2. Spiritual Products
+3. Spiritual Gifts
+4. Pandit Ji Booking
+5. Puja & Katha Services
+6. Expert Consultancy
+
+Allow unlimited practical subcategories.
+
+### Category Display Controls
+
+- Show on Home Screen
+- Hide from Home Screen
+- Featured Category
+- Category Position
+- Category Banner
+- Active / Inactive
+
+When a category is disabled, it should disappear from relevant customer-facing navigation and listings.
+
+Do not delete existing order history when disabling or deleting a category.
+
+Use soft deletion or archival wherever historical records depend on the category.
+
+---
+
+# 8. SERVICE MANAGEMENT – MASTER CONTROL
+
+This is a critical feature.
+
+Create a centralized Service Management system.
+
+The owner must have complete control over every service visible in the Android application.
+
+### Service Management Actions
+
+- Add New Service
+- Edit Service
+- Delete Service
+- Activate Service
+- Deactivate Service
+- Change Service Name
+- Change Service Description
+- Change Service Image
+- Change Service Price
+- Change Service Duration
+- Change Booking Availability
+- Change Service Category
+- Change Service Display Order
+- Feature / Unfeature Service
+
+### Service Status
+
+Each service should support:
+
+- Active
+- Inactive
+- Temporarily Unavailable
+- Coming Soon
+- Booking Closed
+
+### Important Live Control
+
+If the owner turns OFF any service from the Admin Panel:
+
+- Hide the service from the app or display it as unavailable, according to its visibility setting.
+- Disable its booking button.
+- Prevent new bookings.
+- Preserve existing bookings.
+- Display a configurable customer message.
+
+If the owner turns ON the service:
+
+- Display it again in the Android application.
+- Enable its booking functionality.
+- Update the service page automatically.
+
+All changes must synchronize in real time.
+
+---
+
+# 9. PANDIT JI MANAGEMENT
+
+Create a complete Pandit Management System.
+
+### Pandit Profile Management
+
+The admin can:
+
+- Add New Pandit
+- Edit Pandit Profile
+- Delete / Archive Pandit
+- Upload Pandit Photo
+- Update Biography
+- Update Experience
+- Update Specialization
+- Update Languages
+- Update City
+- Update State
+- Update Service Locations
+- Update Booking Charges
+- Activate / Deactivate Profile
+- Feature Pandit Profile
+
+### Pandit Information Fields
+
+- Full Name
+- Profile Photo
+- Mobile Number
+- Email (optional internal record)
+- Biography
+- Experience
+- Languages
+- Specializations
+- City
+- State
+- PIN Code / Service Area
+- Booking Charges
+- Service Types
+- Availability Status
+- Profile Status
+
+### Pandit Booking Management
+
+Display all booking requests.
+
+Admin actions:
+
+- View Booking
+- Accept Booking
+- Reject Booking
+- Assign Pandit
+- Change Assigned Pandit
+- Reschedule
+- Update Booking Date
+- Update Booking Time
+- Add Internal Notes
+- Cancel Booking
+- Mark Completed
+
+### Booking Status
+
+- Pending
+- Under Review
+- Confirmed
+- Pandit Assigned
+- Rescheduled
+- Completed
+- Cancelled
+- Rejected
+
+Changes must be reflected in the customer application.
+
+---
+
+# 10. PUJA & KATHA SERVICE MANAGEMENT
+
+Create separate management screens for:
+
+- Bhagwat Katha
+- Ram Katha
+- Sundarkand Path
+- Satyanarayan Katha
+- Rudrabhishek
+- Maha Mrityunjaya Jaap
+- Navgraha Shanti
+- Griha Pravesh
+- Vastu Shanti
+- Marriage Ceremony
+- Mundan Sanskar
+- Namkaran Sanskar
+- Havan & Yagya
+- Customized Puja
+
+### Admin Controls
+
+- Add New Puja
+- Edit Puja
+- Delete / Archive Puja
+- Change Description
+- Change Image
+- Change Price
+- Change Duration
+- Change Samagri Options
+- Activate / Deactivate
+- Manage Availability
+- Feature Service
+
+### Booking Management
+
+View all Puja and Katha requests.
+
+Allow:
+- Confirm Booking
+- Assign Pandit
+- Change Date
+- Change Time
+- Change Service Package
+- Update Booking Price
+- Add Admin Notes
+- Cancel Booking
+- Complete Booking
+
+---
+
+# 11. EXPERT CONSULTANCY MANAGEMENT
+
+Create a complete Consultancy Management section.
+
+Services:
+
+- Vedic Astrology
+- Numerology
+- Tarot Reading
+- Vastu Consultation
+- Kundli Analysis
+- Horoscope Matching
+- Name Correction
+- Mobile Number Consultancy
+- Career Guidance
+- Marriage Guidance
+- Business Consultancy
+
+### Admin Controls
+
+- Add Consultancy Service
+- Edit Consultancy Service
+- Delete / Archive Service
+- Change Service Price
+- Change Consultation Duration
+- Change Consultation Mode
+- Enable / Disable Service
+- Manage Availability
+- Manage Booking Requests
+
+### Consultation Modes
+
+- Phone
+- Video
+- Online
+
+### Booking Management
+
+Admin can:
+
+- View Customer Details
+- View Booking Details
+- Accept Request
+- Assign Consultant
+- Reschedule
+- Confirm
+- Complete
+- Cancel
+
+Preserve customer privacy and restrict access to sensitive birth and personal details to authorized personnel only.
+
+---
+
+# 12. ORDER MANAGEMENT SYSTEM
+
+Create a comprehensive order management dashboard.
+
+### Order Listing
+
+Display:
+
+- Order ID
+- Customer Name
+- Mobile Number
+- Order Date
+- Product Count
+- Order Total
+- Payment Method
+- Order Status
+
+### Order Details
+
+Show:
+- Customer Information
+- Product Details
+- Product Variants
+- Quantity
+- Delivery Address
+- Subtotal
+- Discount
+- Shipping Charges
+- Final Amount
+- Payment Method
+- Order Timeline
+
+### Order Actions
+
+- View Order
+- Confirm Order
+- Reject Order
+- Cancel Order
+- Mark Packed
+- Mark Shipped
+- Mark Out for Delivery
+- Mark Delivered
+- Add Tracking Number
+- Add Courier Information
+- Add Internal Notes
+
+### Order Status
+
+- Pending
+- Confirmed
+- Processing
+- Packed
+- Shipped
+- Out for Delivery
+- Delivered
+- Cancelled
+- Returned
+
+### COD MANAGEMENT
+
+Cash on Delivery is the current payment method.
+
+Allow admin to:
+
+- View COD Orders
+- Confirm COD Orders
+- Mark COD Payment Collected
+- Mark COD Failed
+- Manage COD Order Status
+
+Do not introduce online payment processing in this phase unless explicitly requested in a future phase.
+
+Orders and their line-item prices must preserve a snapshot of the product information and pricing at the time of purchase.
+
+Use secure server-side order creation and stock reservation/decrement to prevent duplicate orders and overselling.
+
+---
+
+# 13. CUSTOMER MANAGEMENT
+
+Create a complete Customer Management section.
+
+Display:
+
+- Customer Name
+- Mobile Number
+- Email
+- Registration Date
+- Total Orders
+- Total Bookings
+- Account Status
+
+Admin can:
+
+- View Customer
+- View Order History
+- View Booking History
+- View Saved Addresses when authorized
+- Suspend Account
+- Reactivate Account
+- Add Internal Notes
+
+Do not expose passwords or authentication secrets.
+
+Do not allow admins to edit a customer's password directly.
+
+Use Firebase Authentication for account management.
+
+---
+
+# 14. INVENTORY MANAGEMENT
+
+Create a centralized stock management module.
+
+Features:
+
+- Current Stock
+- Low Stock Alerts
+- Out of Stock Products
+- Stock Adjustment
+- Stock History
+- SKU Management
+- Variant-wise Inventory
+
+Admin can:
+
+- Add Stock
+- Reduce Stock
+- Update Stock
+- Set Low Stock Threshold
+
+Prevent purchases when stock is unavailable.
+
+Inventory operations must be transaction-safe and server-validated.
+
+---
+
+# 15. HOMEPAGE & APP CONTENT MANAGEMENT (CMS)
+
+This feature is extremely important.
+
+The owner should be able to control the Android app homepage from the Admin Panel.
+
+### Homepage Controls
+
+- Add Banner
+- Edit Banner
+- Delete Banner
+- Upload Banner Image
+- Change Banner Title
+- Change Subtitle
+- Change Button Text
+- Set Button Destination
+- Enable / Disable Banner
+- Reorder Banners
+
+### Homepage Sections
+
+Allow the owner to control:
+
+- Main Categories
+- Featured Products
+- New Arrivals
+- Best Sellers
+- Popular Puja Services
+- Featured Pandits
+- Spiritual Gifts
+- Expert Consultancy
+- Festival Collections
+- Promotional Sections
+
+For each section:
+
+- Enable / Disable
+- Change Title
+- Change Subtitle
+- Change Display Order
+- Select Products or Services
+- Set Display Limit
+- Change Layout Type
+
+### Live CMS Updates
+
+When the owner changes the homepage:
+
+The Android application's homepage must automatically update without an APK update.
+
+---
+
+# 16. APP SETTINGS & FEATURE CONTROL CENTER
+
+Create a central App Settings module.
+
+The admin must be able to control:
+
+### General Settings
+- App Name
+- Logo
+- Tagline
+- Support Number
+- Support Email
+- WhatsApp Number
+- Business Address
+- Social Media Links
+
+### Feature Toggles
+
+Create individual ON/OFF switches for:
+
+- Product Shopping
+- Puja Samagri
+- Spiritual Products
+- Spiritual Gifts
+- Pandit Ji Booking
+- Puja Booking
+- Katha Booking
+- Expert Consultancy
+- Wishlist
+- Shopping Cart
+- Customer Reviews
+- Product Search
+- Order Tracking
+- Notifications
+- Festival Offers
+
+### Important Behavior
+
+When a feature is switched OFF:
+
+- Hide or disable its entry point in the Android app.
+- Prevent new operations through server-side validation.
+- Preserve historical records.
+- Show a configurable unavailable message if necessary.
+
+When switched ON:
+
+- Restore the feature in the app automatically.
+
+Feature toggles must not be treated as a substitute for database Security Rules.
+
+---
+
+# 17. SHIPPING & DELIVERY SETTINGS
+
+Create a Shipping Management section.
+
+Admin can configure:
+
+- Pan India Shipping
+- Shipping Charges
+- Free Shipping Threshold
+- PIN Code Serviceability
+- Estimated Delivery Days
+- Processing Time
+- Delivery Policy
+- Return Policy
+- Replacement Policy
+
+Support configurable delivery charges by:
+- Order Value
+- PIN Code / Region
+- Product Weight (optional)
+
+The checkout page must fetch the current shipping settings from Firebase.
+
+Use secure backend validation for shipping charges and totals.
+
+---
+
+# 18. COUPON & OFFER MANAGEMENT
+
+Create a Coupon Management section.
+
+Admin can:
+
+- Create Coupon
+- Edit Coupon
+- Delete Coupon
+- Enable / Disable Coupon
+- Set Percentage Discount
+- Set Fixed Discount
+- Minimum Order Value
+- Maximum Discount
+- Start Date
+- Expiry Date
+- Usage Limit
+- Per Customer Limit
+
+Validate coupon eligibility on the backend, not just in the frontend.
+
+---
+
+# 19. CUSTOMER REVIEWS & RATINGS
+
+Create a Review Management section.
+
+Admin can:
+
+- View Reviews
+- Approve Reviews
+- Reject Reviews
+- Hide Reviews
+- Respond to Reviews
+- Manage Reported Reviews
+
+Prevent unauthorized users from submitting reviews for products they have not purchased, according to the chosen verified-purchase policy.
+
+Do not allow admins to manipulate genuine customer ratings without an auditable moderation action.
+
+---
+
+# 20. NOTIFICATION MANAGEMENT
+
+Integrate Firebase Cloud Messaging.
+
+Admin can send:
+
+- General Announcements
+- Festival Wishes
+- New Product Notifications
+- Discount Offers
+- Order Updates
+- Booking Updates
+- Service Announcements
+
+### Notification Form
+
+Fields:
+- Notification Title
+- Notification Message
+- Image (Optional)
+- Target Audience
+- Destination Screen / Deep Link
+- Schedule (Optional)
+
+Target Audience:
+- All Customers
+- Selected Customer
+- Relevant Customer Segment
+
+Use Cloud Functions to send notifications securely.
+
+Never allow the HTML frontend to send FCM messages using a private server credential.
+
+---
+
+# 21. FIRESTORE DATABASE STRUCTURE
+
+Design a scalable and organized Firestore structure.
+
+Suggested collections:
+
+users/{userId}
+
+users/{userId}/addresses/{addressId}
+
+products/{productId}
+
+categories/{categoryId}
+
+banners/{bannerId}
+
+homeSections/{sectionId}
+
+services/{serviceId}
+
+pandits/{panditId}
+
+panditBookings/{bookingId}
+
+pujaServices/{serviceId}
+
+pujaBookings/{bookingId}
+
+consultancyServices/{serviceId}
+
+consultancyBookings/{bookingId}
+
+orders/{orderId}
+
+inventory/{inventoryId}
+
+inventoryMovements/{movementId}
+
+coupons/{couponId}
+
+reviews/{reviewId}
+
+notifications/{notificationId}
+
+appSettings/general
+
+appSettings/features
+
+shippingSettings/general
+
+adminUsers/{adminUid}
+
+auditLogs/{logId}
+
+### Database Requirements
+
+Use:
+- Document IDs
+- createdAt
+- updatedAt
+- createdBy
+- updatedBy
+- status
+- soft-delete flags where appropriate
+
+Use server timestamps.
+
+Add suitable indexes for commonly used queries.
+
+Do not create one giant document for all products, orders or customers.
+
+Use pagination for large lists.
+
+Use subcollections only where they improve data organization and access control.
+
+Store sensitive information only where required and restrict it through Security Rules.
+
+---
+
+# 22. LIVE SYNCHRONIZATION ENGINE
+
+This is the most important technical requirement.
+
+Implement Firebase Firestore real-time listeners.
+
+### Android App
+
+Use:
+- snapshots()
+- StreamBuilder
+- Appropriate Flutter state management
+- Firestore listeners
+
+### HTML Admin Panel
+
+Use:
+- onSnapshot()
+- Real-time query subscriptions
+- Firebase Storage upload tracking
+
+### Expected Real-Time Behavior
+
+Example 1: Product Update
+
+Admin changes a product price from ₹999 to ₹799.
+
+Expected result:
+- Firestore updates.
+- Android product listing updates automatically.
+- Product detail page updates automatically.
+- Search results update automatically.
+- Cart and checkout must use the server-validated current pricing rules.
+
+Example 2: Service Disable
+
+Admin switches OFF Rudrabhishek booking.
+
+Expected result:
+- Rudrabhishek booking becomes unavailable.
+- New booking requests are rejected by the backend.
+- Existing bookings remain visible.
+
+Example 3: New Banner
+
+Admin uploads a new homepage banner.
+
+Expected result:
+- Image uploads to Firebase Storage.
+- Banner metadata is saved in Firestore.
+- Android homepage updates automatically.
+
+Example 4: New Product
+
+Admin adds a new Rudraksha product.
+
+Expected result:
+- Product appears in the relevant category.
+- Product appears in search results.
+- Product details are accessible.
+
+Example 5: Order Status
+
+Admin marks an order as Shipped.
+
+Expected result:
+- Customer receives an updated order status.
+- Order tracking screen updates automatically.
+- Notification is generated.
+
+### Important
+
+Do not require users to close and reopen the application to see updates.
+
+Do not require a new APK for routine content, pricing, service availability, banners or business setting updates.
+
+Use a reasonable offline cache strategy and clearly distinguish cached information from confirmed server state.
+
+Use real-time listeners only on relevant screens or active subscriptions. Clean up listeners when no longer needed.
+
+---
+
+# 23. STRONG FIREBASE SECURITY RULES
+
+Create production-oriented security rules for:
+
+1. Cloud Firestore
+2. Firebase Storage
+
+Security is mandatory.
+
+### Core Security Principles
+
+- Deny access by default.
+- Public customers can read only published and active catalog information.
+- Customers can access only their own private profile, addresses and orders.
+- Customers cannot assign themselves admin privileges.
+- Customers cannot change product prices or stock.
+- Customers cannot directly modify global app settings.
+- Customers cannot create fake order totals.
+- Customers cannot change booking status to Confirmed or Completed.
+- Only verified administrators can perform privileged management actions.
+- Admin authorization must be checked through trusted Firebase custom claims or a server-managed admin authorization record.
+- Never trust frontend role values.
+- Never trust localStorage for admin authorization.
+
+### Example Firestore Rules Baseline
+
+Use this as a starting security model, then implement complete collection-specific rules and field validation for the actual schema.
+
+```javascript
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerAdmin() {
+      return signedIn()
+        && request.auth.token.admin == true;
+    }
+
+    function isOwner(uid) {
+      return signedIn()
+        && request.auth.uid == uid;
+    }
+
+    match /products/{productId} {
+      allow read: if resource.data.status == "active"
+        || isOwnerAdmin();
+
+      allow write: if isOwnerAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if resource.data.status == "active"
+        || isOwnerAdmin();
+
+      allow write: if isOwnerAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow read: if resource.data.status == "active"
+        || isOwnerAdmin();
+
+      allow write: if isOwnerAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isOwnerAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.role == "customer";
+
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            "name",
+            "phone",
+            "email",
+            "photoUrl",
+            "updatedAt"
+          ]);
+
+      allow delete: if false;
+
+      match /addresses/{addressId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn()
+        && (
+          resource.data.userId == request.auth.uid
+          || isOwnerAdmin()
+        );
+
+      allow create, update, delete: if false;
+    }
+
+    match /panditBookings/{bookingId} {
+      allow read: if signedIn()
+        && (
+          resource.data.userId == request.auth.uid
+          || isOwnerAdmin()
+        );
+
+      allow write: if false;
+    }
+
+    match /pujaBookings/{bookingId} {
+      allow read: if signedIn()
+        && (
+          resource.data.userId == request.auth.uid
+          || isOwnerAdmin()
+        );
+
+      allow write: if false;
+    }
+
+    match /consultancyBookings/{bookingId} {
+      allow read: if signedIn()
+        && (
+          resource.data.userId == request.auth.uid
+          || isOwnerAdmin()
+        );
+
+      allow write: if false;
+    }
+
+    match /appSettings/{document=**} {
+      allow read: if signedIn();
+      allow write: if isOwnerAdmin();
+    }
+
+    match /adminUsers/{uid} {
+      allow read: if isOwnerAdmin()
+        && request.auth.uid == uid;
+
+      allow write: if false;
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isOwnerAdmin();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+```
+
+IMPORTANT SECURITY IMPLEMENTATION NOTES:
+
+The above is a baseline, not the complete final ruleset.
+
+Complete all missing collections and field validations.
+
+Firestore rules are not filters. Design customer queries so they only request documents the user is authorized to read.
+
+Validate required fields, data types, immutable fields and allowed status transitions.
+
+For user profile creation, validate the permitted fields rather than trusting a submitted role value.
+
+Use Cloud Functions for order creation, stock adjustment, coupon validation, booking creation and privileged status changes.
+
+Cloud Functions using the Firebase Admin SDK bypass Firestore Security Rules, so validate authorization, ownership, input data and business logic inside every privileged function.
+
+Use App Check where supported.
+
+Do not leave any collection publicly writable.
+
+---
+
+# 24. FIREBASE STORAGE SECURITY RULES
+
+Create secure Firebase Storage Rules.
+
+Example baseline:
+
+```javascript
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerAdmin() {
+      return signedIn()
+        && request.auth.token.admin == true;
+    }
+
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if isOwnerAdmin()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/.*'
+        );
+    }
+
+    match /banners/{allPaths=**} {
+      allow read: if true;
+      allow write: if isOwnerAdmin()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/.*'
+        );
+    }
+
+    match /pandits/{allPaths=**} {
+      allow read: if true;
+      allow write: if isOwnerAdmin()
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/.*'
+        );
+    }
+
+    match /users/{uid}/{allPaths=**} {
+      allow read, write: if signedIn()
+        && request.auth.uid == uid;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
+```
+
+Add file size, MIME type and path restrictions for all upload categories.
+
+Validate image uploads and delete permissions.
+
+Do not allow customers to upload files into administrator-controlled folders.
+
+Use private storage paths for sensitive documents.
+
+---
+
+# 25. CLOUD FUNCTIONS – BACKEND BUSINESS LOGIC
+
+Create secure Cloud Functions for important operations.
+
+Required functions:
+
+1. createCustomerOrder
+2. validateCheckout
+3. reserveInventory
+4. releaseInventory
+5. updateOrderStatus
+6. createPanditBooking
+7. createPujaBooking
+8. createConsultancyBooking
+9. updateBookingStatus
+10. validateCoupon
+11. sendOrderNotification
+12. sendBookingNotification
+13. sendAdminBroadcast
+14. updateProductStatus
+15. updateServiceAvailability
+16. generateOrderId
+17. generateBookingId
+18. createAuditLog
+
+### Order Creation
+
+The customer must not be able to submit a trusted order total from the frontend.
+
+Cloud Function should:
+- Authenticate the customer.
+- Validate cart contents.
+- Fetch current product prices.
+- Validate product variants.
+- Validate stock.
+- Calculate subtotal.
+- Calculate discounts.
+- Validate shipping.
+- Calculate final total.
+- Reserve or decrement stock atomically.
+- Create order record.
+- Generate unique order ID.
+- Return confirmation.
+
+Prevent duplicate order creation using idempotency keys.
+
+### Booking Creation
+
+Validate:
+- Customer identity
+- Service status
+- Booking date
+- Booking details
+- Service pricing
+- Assigned provider, where applicable
+
+Do not allow new bookings for disabled services.
+
+Preserve already-confirmed bookings when a service is disabled.
+
+### Audit Logging
+
+Record administrative changes with:
+- Admin UID
+- Action
+- Collection
+- Document ID
+- Timestamp
+- Before / after summary where appropriate
+
+Never log passwords, access tokens or other secrets.
+
+---
+
+# 26. ADMIN PANEL NAVIGATION STRUCTURE
+
+Create a professional sidebar.
+
+Dashboard
+
+1. Overview
+2. Products
+3. Categories
+4. Inventory
+5. Orders
+6. Customers
+7. Pandit Management
+8. Pandit Bookings
+9. Puja Services
+10. Puja Bookings
+11. Katha Services
+12. Katha Bookings
+13. Consultancy Services
+14. Consultancy Bookings
+15. Homepage CMS
+16. Banners
+17. Coupons & Offers
+18. Reviews & Ratings
+19. Notifications
+20. Shipping Settings
+21. App Feature Controls
+22. General Settings
+23. Audit Logs
+24. Admin Security
+25. Logout / Lock Dashboard
+
+Each navigation item must open a fully functional management page.
+
+Add global search, pagination, filters and export options where appropriate.
+
+---
+
+# 27. REAL-TIME SYNC STATUS INDICATOR
+
+Display a small status indicator in the Admin Panel:
+
+- Connected
+- Synchronizing
+- Offline
+- Sync Error
+
+Show last successful synchronization time.
+
+When an update fails, show an actionable error message.
+
+Do not show a successful update message until Firebase confirms the write.
+
+---
+
+# 28. PROJECT FILE STRUCTURE
+
+Keep the Flutter application and HTML Admin Panel organized.
+
+Suggested project:
+
+the_spiritual_shop/
+
+  android_app/
+    lib/
+    android/
+    assets/
+    pubspec.yaml
+
+  admin_panel/
+    index.html
+    login.html
+    css/
+      style.css
+      dashboard.css
+      responsive.css
+
+    js/
+      firebase-config.js
+      auth.js
+      dashboard.js
+      products.js
+      categories.js
+      inventory.js
+      orders.js
+      customers.js
+      pandits.js
+      bookings.js
+      puja-services.js
+      consultancy.js
+      homepage-cms.js
+      notifications.js
+      settings.js
+      security.js
+      realtime-sync.js
+
+  firebase/
+    firestore.rules
+    firestore.indexes.json
+    storage.rules
+
+  functions/
+    package.json
+    index.js
+    src/
+      orders.js
+      bookings.js
+      inventory.js
+      notifications.js
+      admin.js
+      audit.js
+
+  README.md
+
+Adapt the structure to the existing Phase 1 codebase instead of blindly duplicating it.
+
+Use separate development, staging and production configurations where practical.
+
+---
+
+# 29. ADMIN PANEL URL & DEPLOYMENT
+
+Deploy the HTML Admin Panel through Firebase Hosting.
+
+Suggested admin URL:
+
+https://admin.thespiritualshop.in
+
+If the custom domain is not configured, use the Firebase Hosting URL initially.
+
+The Admin Panel must:
+- Work on Chrome and modern browsers.
+- Be responsive.
+- Support desktop and mobile.
+- Use HTTPS.
+- Load Firebase configuration correctly.
+- Use secure authentication.
+- Connect to the production Firebase project only through the appropriate deployment configuration.
+
+Do not place secret credentials in HTML or JavaScript files.
+
+---
+
+# 30. TESTING & SECURITY VALIDATION
+
+Before completing Phase 2, perform complete testing.
+
+### Android App Tests
+
+- Customer signup
+- Customer login
+- Product listing
+- Product details
+- Wishlist
+- Cart
+- Address management
+- COD order placement
+- Order tracking
+- Pandit booking
+- Puja booking
+- Katha booking
+- Consultancy booking
+
+### Admin Panel Tests
+
+- Add Product
+- Edit Product
+- Delete / Archive Product
+- Update Price
+- Update Stock
+- Add Category
+- Disable Category
+- Add Service
+- Disable Service
+- Add Pandit
+- Manage Bookings
+- Update Orders
+- Upload Banner
+- Change Homepage Sections
+- Change Feature Toggles
+- Send Notifications
+
+### Real-Time Synchronization Tests
+
+Verify all the following:
+
+1. Add a product in Admin Panel → product appears in Android app.
+2. Update product price → app displays updated price.
+3. Disable a service → app stops accepting new bookings.
+4. Add a category → app displays the new category.
+5. Upload a banner → homepage updates.
+6. Update order status → customer tracking updates.
+7. Change shipping charges → new checkout calculations reflect the new setting.
+8. Disable a feature → corresponding app functionality is disabled.
+9. Restore a feature → it becomes available again.
+
+Test with multiple devices simultaneously.
+
+### Security Tests
+
+- Unauthenticated admin access must fail.
+- Customer must not access another customer's orders.
+- Customer must not change product prices.
+- Customer must not assign admin roles.
+- Customer must not change booking status.
+- Unauthorized Storage uploads must fail.
+- Disabled services must reject new bookings.
+- Duplicate order requests must not create duplicate orders.
+- Malformed input must be rejected.
+- Cloud Functions must validate all privileged operations.
+
+Use Firebase Emulator Suite and automated Security Rules tests.
+
+Do not deploy until critical security tests pass.
+
+---
+
+# 31. FINAL DELIVERABLES
+
+Provide the following:
+
+1. Complete Firebase Backend Setup.
+2. Complete Firestore Database Structure.
+3. Complete HTML Admin Panel.
+4. Complete CSS Design.
+5. Complete JavaScript Functionality.
+6. Firestore Security Rules.
+7. Firebase Storage Security Rules.
+8. Cloud Functions Source Code.
+9. Firestore Indexes.
+10. Firebase Hosting Configuration.
+11. Flutter Firebase Integration.
+12. Real-Time Synchronization.
+13. Updated Flutter Android Source Code.
+14. Testing Documentation.
+15. Deployment Instructions.
+
+### FINAL NON-NEGOTIABLE REQUIREMENTS
+
+- Preserve the Phase 1 Android application.
+- Do not build a disconnected demonstration dashboard.
+- Connect every Admin Panel module to Firebase.
+- Connect every relevant Android feature to Firebase.
+- Use the same database for both systems.
+- All relevant admin changes must sync in real time.
+- No new APK should be required for normal catalog, service, banner or settings changes.
+- No email ID and password login for the owner.
+- Do not leave the admin operations publicly accessible.
+- Use secure owner-only authentication and authorization.
+- No public database write access.
+- No hardcoded mock data in production.
+- No fake successful operations.
+- No dead buttons.
+- No unprotected privileged operations.
+
+**THE FINAL GOAL:**
+
+Build a complete, centrally managed spiritual e-commerce and services platform.
+
+The owner should be able to manage the entire The Spiritual Shop Android application from one HTML Admin Panel.
+
+Every product, category, price, image, banner, Pandit profile, Puja service, Katha service, consultancy service, order, booking, notification and app feature must be manageable from the backend.
+
+The Android app must receive relevant updates automatically through Firebase real-time synchronization.
+
+PROJECT: THE SPIRITUAL SHOP
+
+PHASE: 2 – COMPLETE BACKEND & LIVE ADMIN PANEL
+
+PLATFORM: FLUTTER ANDROID + HTML WEB ADMIN PANEL
+
+BACKEND: FIREBASE
+
+DATABASE: CLOUD FIRESTORE
+
+STORAGE: FIREBASE STORAGE
+
+SERVER LOGIC: CLOUD FUNCTIONS
+
+LIVE SYNC: FIRESTORE REAL-TIME LISTENERS
+
+COUNTRY: INDIA – PAN INDIA
